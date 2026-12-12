@@ -12,8 +12,8 @@ data_2018 <- readRDS("data/raw/rcvs_2018_dataset_2026-03-14.Rds")
 data_2021 <- readRDS("data/raw/rcvs_2021_dataset_2026-03-14.Rds")
 
 # Add questions about reporting that are not included in the pooled dataset
-data_pooled[data_2018, on = "ID", c("Q41", "Q43", "Q45") := .(i.Q41, i.Q43, i.Q45)]
-data_pooled[data_2021, on = "ID", c("Q41", "Q43", "Q45") := .(i.Q41, i.Q43, i.Q45)]
+data_pooled[data_2018, on = "ID", c("Q41", "Q43", "Q45", "Q60") := .(i.Q41, i.Q43, i.Q45, i.Q60)]
+data_pooled[data_2021, on = "ID", c("Q41", "Q43", "Q45", "Q60") := .(i.Q41, i.Q43, i.Q45, i.Q60)]
 
 # Prepare damage.property_loss variable
 data_pooled[, damage.property_loss := as.numeric(rowSums(.SD, na.rm = T) > 0),
@@ -89,6 +89,7 @@ vars_of_interest <- c(
     resp_edu = "ses.edu",
     resp_ses = "ses.job",
     Q2003 = "ses.settlement_type",
+    Q60 = "ses.citizen",
 
     # Controls
     Q1005 = "region",
@@ -279,6 +280,10 @@ prepare_data <- function(dt) {
                                                                         `Small town or village` = c("город менее 50 тыс", "пгт", "города менее 50 тыс., ПГТ", "сельский населенный пункт", "село")
     )]
     dt[, ses.settlement_type := fdroplevels(ses.settlement_type)]
+
+    if ("ses.citizen" %in% names(dt)) {
+        dt[, ses.citizen := fifelse(ses.citizen == "Да", 1, 0)]
+    }
 
     # Social network
     if ("social.communication_relatives_freq" %in% names(dt)) {
