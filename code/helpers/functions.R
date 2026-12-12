@@ -70,13 +70,12 @@ ames_to_table_crimeclass <- function(ames_objects, mdl_list, out_path) {
 
 multi_ames_to_table <- function(ames_object, mdl, mdl_null, out_path) {
     setDT(ames_object)
-    ames_object[, group := gsub("F", "N", group)]
     ames_object[, group := gsub("x", "*", group)]
     ngroups <- uniqueN(ames_object$group)
     if(ngroups == 4) {
-        group_order <- c("N0P0", "N1P0", "N0P1", "N1P1")
+        group_order <- c("F0P0", "F1P0", "F0P1", "F1P1")
     } else {
-        group_order <- c("N0P0H0", "N1P0H0", "N*P0H1", "N0P1H*", "N1P1H*")
+        group_order <- c("F0P0M0", "F1P0M0", "F*P0M1", "F0P1M*", "F1P1M*")
     }
     
     ames_object[, term_contrast := paste0(term, stri_replace_first_regex(contrast, " -.*", ""))]
@@ -160,7 +159,6 @@ prep_profile_data <- function(ames) {
         ames <- rbindlist(ames, idcol = "crime_class")
     } 
 
-    ames[, group := gsub("F", "N", group)]
     ames[, group := gsub("x", "*", group)]
         
     ames[, term_contrast := paste0(term, gsub(" -.*", "", contrast))]
@@ -172,9 +170,9 @@ prep_profile_data <- function(ames) {
 
     ngroups <- uniqueN(ames$group)
     if(ngroups == 4) {
-        group_order <- c("N0P0", "N1P0", "N0P1", "N1P1")
+        group_order <- c("F0P0", "F1P0", "F0P1", "F1P1")
     } else {
-        group_order <- c("N0P0H0", "N1P0H0", "N*P0H1", "N0P1H*", "N1P1H*")
+        group_order <- c("F0P0M0", "F1P0M0", "F*P0M1", "F0P1M*", "F1P1M*")
     }
     ames[, group := factor(group, levels = group_order)]
 
@@ -182,7 +180,7 @@ prep_profile_data <- function(ames) {
 }
 
 
-plot_multinomial_profiles <- function(plot_data, output_path, width = 14, height = 7.5) {
+plot_multinomial_profiles <- function(plot_data, output_path, width = 10, height = 5) {
 
     strict_dodge <- position_dodge(width = 0.6)
 
@@ -190,7 +188,9 @@ plot_multinomial_profiles <- function(plot_data, output_path, width = 14, height
         p_base <- ggplot(plot_data, aes(x = estimate, y = label))
     } else {
         p_base <- ggplot(plot_data, aes(x = estimate, y = label, 
-                                       color = crime_class, 
+                                       # fill = crime_class,
+                                       # color = crime_class,
+                                       # shape = crime_class,
                                        group = crime_class))
     }
 
@@ -203,23 +203,28 @@ plot_multinomial_profiles <- function(plot_data, output_path, width = 14, height
                    position = strict_dodge,
                    linewidth = 0.5) +
     
-    geom_point(aes(alpha = excludes_zero),
-               shape = 16, 
+    geom_point(aes(alpha = excludes_zero, shape = crime_class, fill = crime_class),
+               # shape = 16,
+               color = "black",
                position = strict_dodge,
-               size = 2.2) +
+               size = 1.7) +
     
     facet_wrap(~group, nrow = 1) +
     
-    scale_alpha_manual(values = c("FALSE" = 0.20, "TRUE" = 1.00), guide = "none") +
+    scale_alpha_manual(values = c("FALSE" = 0.3, "TRUE" = 1.00), guide = "none") +
+    scale_fill_manual(values = c("Violent" = "black", "Property" = "black", "Cybercrime" = "white")) +
+    # scale_color_manual(values = c("Violent" = "black", "Property" = "black", "Cybercrime" = "white")) +
+    scale_shape_manual(values = c("Violent" = 21, "Property" = 21, "Cybercrime" = 24)) +
     scale_y_discrete(limits = rev) +
     
     theme_bw() +
-    theme(legend.position = "bottom") +
+    theme(legend.position = "bottom", strip.text = element_text(family = "mono")) +
     
     labs(
       x = "AME with 95% credible interval",
       y = "",
-      color = "Victimization type:"
+      fill = "Victimization type:",
+      shape = "Victimization type:"
     )
   
   ggsave(output_path, plot = p, width = width, height = height, device = "pdf")

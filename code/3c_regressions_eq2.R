@@ -32,22 +32,22 @@ victims_pooled[, path := fct_relevel(path, "F1P1")]
 victims_pooled[, path_viol := as.character(NA)]
 
 # 1. Complete Isolation
-victims_pooled[incident.went_to_hospital == 0 & social.told_someone == 0 & reported.police == 0, path_viol := "F0P0H0"]
+victims_pooled[incident.went_to_hospital == 0 & social.told_someone == 0 & reported.police == 0, path_viol := "F0P0M0"]
 
 # 2. Pure Informal Track
-victims_pooled[incident.went_to_hospital == 0 & social.told_someone == 1 & reported.police == 0, path_viol := "F1P0H0"]
+victims_pooled[incident.went_to_hospital == 0 & social.told_someone == 1 & reported.police == 0, path_viol := "F1P0M0"]
 
 # 3. Medical Social Track (Hospitalized, No Police)
-victims_pooled[incident.went_to_hospital == 1 & reported.police == 0, path_viol := "FxP0H1"]
+victims_pooled[incident.went_to_hospital == 1 & reported.police == 0, path_viol := "FxP0M1"]
 
 # 4. Pure Formal Track (Police involved, No Family)
-victims_pooled[social.told_someone == 0 & reported.police == 1, path_viol := "F0P1Hx"]
+victims_pooled[social.told_someone == 0 & reported.police == 1, path_viol := "F0P1Mx"]
 
 # 5. Unified Joint Strategy (Both network and police involved, regardless of hospital)
-victims_pooled[social.told_someone == 1 & reported.police == 1, path_viol := "F1P1Hx"]
+victims_pooled[social.told_someone == 1 & reported.police == 1, path_viol := "F1P1Mx"]
 
 # Convert to factor and explicitly anchor the unified joint strategy as your level 1 reference baseline
-victims_pooled[, path_viol := fct_relevel(path_viol, "F1P1Hx")]
+victims_pooled[, path_viol := fct_relevel(path_viol, "F1P1Mx")]
 
 dat_cyber_pooled <- victims_pooled[incident.crime_class == "Cybercrime"]
 dat_cyber_pooled <- dat_cyber_pooled[complete.cases(dat_cyber_pooled[, ..X_property])]
@@ -83,14 +83,14 @@ prop_priors <- c(
 )
 
 viol_priors <- c(
-  # prior(normal(0, 3), class = "b", dpar = "muF0P0H0"),
-  # prior(normal(0, 3), class = "b", dpar = "muF0P1Hx"),
-  # prior(normal(0, 3), class = "b", dpar = "muF1P0H0"),
-  # prior(normal(0, 3), class = "b", dpar = "muFxP0H1"),
-  prior(normal(0, 3), class = "Intercept", dpar = "muF0P0H0"),
-  prior(normal(0, 3), class = "Intercept", dpar = "muF0P1Hx"),
-  prior(normal(0, 3), class = "Intercept", dpar = "muF1P0H0"),
-  prior(normal(0, 3), class = "Intercept", dpar = "muFxP0H1")
+  # prior(normal(0, 3), class = "b", dpar = "muF0P0M0"),
+  # prior(normal(0, 3), class = "b", dpar = "muF0P1Mx"),
+  # prior(normal(0, 3), class = "b", dpar = "muF1P0M0"),
+  # prior(normal(0, 3), class = "b", dpar = "muFxP0M1"),
+  prior(normal(0, 3), class = "Intercept", dpar = "muF0P0M0"),
+  prior(normal(0, 3), class = "Intercept", dpar = "muF0P1Mx"),
+  prior(normal(0, 3), class = "Intercept", dpar = "muF1P0M0"),
+  prior(normal(0, 3), class = "Intercept", dpar = "muFxP0M1")
 )
 
 # ==========================================================
@@ -166,39 +166,39 @@ ames_cyber_ses <- avg_slopes(brm_multi_cyber,
                              variables = grep("^(ses|attitude)", X_property, value = T),
                              wts = "weight",
                              re_formula = NULL,
-                             ndraws     = 200, 
+                             ndraws     = 1000, 
                              vcov       = FALSE )
 ames_prop_ses <- avg_slopes(brm_multi_prop,
                              variables = grep("^(ses|attitude)", X_property, value = T),
                              wts = "weight",
                              re_formula = NULL,
-                             ndraws     = 200,
+                             ndraws = 1000,
                              vcov       = FALSE )
 ames_viol_ses <- avg_slopes(brm_multi_viol,
                              variables = grep("^(ses|attitude)", X_violent, value = T),
                              wts = "weight",
                              re_formula = NULL,
-                             ndraws     = 200, 
+                             ndraws = 1000, 
                              vcov       = FALSE )
-save(list = grep("ames_.*_ses", ls(), value = T), file = "ames_multi_ses.RData")
+save(list = grep("ames_.*_ses", ls(), value = T), file = "ames_multi_ses_1000draws.RData")
 
 ames_cyber_incident <- avg_slopes(brm_multi_cyber,
                              variables = grep("^(damage|incident)", X_property, value = T),
                              wts = "weight",
                              re_formula = NULL,
-                             ndraws     = 200,   # Subsamples 200 random draws from the massive posterior matrix
+                             ndraws = 1000,   # Subsamples 200 random draws from the massive posterior matrix
                              vcov       = FALSE )
 ames_prop_incident <- avg_slopes(brm_multi_prop,
                              variables = grep("^(damage|incident)", X_property, value = T),
                              wts = "weight",
                              re_formula = NULL,
-                             ndraws     = 200,   # Subsamples 200 random draws from the massive posterior matrix
+                             ndraws = 1000,   # Subsamples 200 random draws from the massive posterior matrix
                              vcov       = FALSE )
 ames_viol_incident <- avg_slopes(brm_multi_viol,
                              variables = grep("^(damage|incident)", X_violent[X_violent != "incident.went_to_hospital"], value = T),
                              wts = "weight",
                              re_formula = NULL,
-                             ndraws     = 200,   # Subsamples 200 random draws from the massive posterior matrix
+                             ndraws = 1000,   # Subsamples 200 random draws from the massive posterior matrix
                              vcov       = FALSE )
 
 save(list = grep("ames_.*_incident", ls(), value = T), file = "ames_multi_incident.RData")
@@ -206,17 +206,17 @@ save(list = grep("ames_.*_incident", ls(), value = T), file = "ames_multi_incide
 ames_cyber_full <- avg_slopes(brm_multi_cyber,
                              wts = "weight",
                              re_formula = NULL,
-                             ndraws     = 200,   # Subsamples 200 random draws from the massive posterior matrix
+                             ndraws = 1000,   # Subsamples 200 random draws from the massive posterior matrix
                              vcov       = FALSE )
 ames_prop_full <- avg_slopes(brm_multi_prop,
                              wts = "weight",
                              re_formula = NULL,
-                             ndraws     = 200,   # Subsamples 200 random draws from the massive posterior matrix
+                             ndraws = 1000,   # Subsamples 200 random draws from the massive posterior matrix
                              vcov       = FALSE )
 ames_viol_full <- avg_slopes(brm_multi_viol,
                              wts = "weight",
                              re_formula = NULL,
-                             ndraws     = 200,   # Subsamples 200 random draws from the massive posterior matrix
+                             ndraws = 1000,   # Subsamples 200 random draws from the massive posterior matrix
                              vcov       = FALSE )
 
 save(list = grep("ames_.*_full", ls(), value = T), file = "ames_multi_full.RData")
@@ -251,29 +251,30 @@ cleaned_plot_dt_nonviol_incident[, label := factor(label, levels = coef_map)]
 
 plot_multinomial_profiles(
   plot_data   = cleaned_plot_dt_nonviol_ses, 
-  output_path = "paper/figures/multinomial_ses_profiles_nonviol.pdf"
+  output_path = "paper/figures/multinomial_ses_profiles_nonviol_bw1000.pdf"
 )
 plot_multinomial_profiles(
   plot_data   = cleaned_plot_dt_nonviol_incident, 
-  output_path = "paper/figures/multinomial_incident_profiles_nonviol.pdf",
-  width = 10, height = 5
+  output_path = "paper/figures/multinomial_incident_profiles_nonviol_bw1000.pdf",
+  width = 10, height = 2.75
 )
 
 # Violent
-cleaned_plot_dt_viol_ses <- prep_profile_data(as.data.table(ames_viol_full)[grepl("^(ses|attitude)", term)])
+cleaned_plot_dt_viol_ses <- prep_profile_data(list("Violent" = as.data.table(ames_viol_full)[grepl("^(ses|attitude)", term)]))
 
 cleaned_plot_dt_viol_ses[, label := factor(label, levels = coef_map)]
 
 plot_multinomial_profiles(
   plot_data   = cleaned_plot_dt_viol_ses, 
-  output_path = "paper/figures/multinomial_ses_profiles_viol.pdf",
+  output_path = "paper/figures/multinomial_ses_profiles_viol_bw1000.pdf",
 )
 
-cleaned_plot_dt_viol_incident <- prep_profile_data(as.data.table(ames_viol_full)[grepl("^(incident|damage)", term)])
+cleaned_plot_dt_viol_incident <- prep_profile_data(list("Violent" = as.data.table(ames_viol_full)[grepl("^(incident|damage)", term)]))
 cleaned_plot_dt_viol_incident[, label := factor(label, levels = coef_map)]
 
 plot_multinomial_profiles(
   plot_data   = cleaned_plot_dt_viol_incident, 
-  output_path = "paper/figures/multinomial_incident_profiles_viol.pdf",
+  output_path = "paper/figures/multinomial_incident_profiles_viol_bw1000.pdf",
+  width = 10, height = 5.75
 )
 
