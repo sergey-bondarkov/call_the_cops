@@ -8,7 +8,7 @@ ames_to_table_crimeclass <- function(ames_objects, mdl_list, out_path) {
     ames[, c("estimate", "conf.low", "conf.high") := lapply(.SD, function(x) sprintf("%.3f", as.numeric(x))), .SDcols = c("estimate", "conf.low", "conf.high")]
 
     ames[, CI := paste0("[", conf.low, ", ", conf.high, "]")]
-    ames[, AME := paste0(estimate, ifelse(as.numeric(conf.high) < 0 | as.numeric(conf.low) > 0, "$\\dagger$", ""))]
+    ames[, AME := paste0(estimate, ifelse(as.numeric(conf.high) < 0 | as.numeric(conf.low) > 0, "\\textdagger", ""))]
     
     long_table <- melt(
                        ames, 
@@ -50,7 +50,7 @@ ames_to_table_crimeclass <- function(ames_objects, mdl_list, out_path) {
     )
     
     setnames(gof_wide, "metric", "label")
-    gof_wide[, label := c("Observations" = "Observations", "Bayesian_R2" = "Bayesian R$^2$")[label]]
+    gof_wide[, label := c("Observations" = "Observations", "Bayesian_R2" = "Bayesian R\\textsuperscript{2}")[label]]
     
     setcolorder(gof_wide, c("label", target_cols))
     
@@ -85,7 +85,7 @@ multi_ames_to_table <- function(ames_object, mdl, mdl_null, out_path) {
     ames_object[, c("estimate", "conf.low", "conf.high") := lapply(.SD, function(x) sprintf("%.3f", as.numeric(x))), .SDcols = c("estimate", "conf.low", "conf.high")]
 
     ames_object[, CI := paste0("[", conf.low, ", ", conf.high, "]")]
-    ames_object[, AME := paste0(estimate, ifelse(as.numeric(conf.high) < 0 | as.numeric(conf.low) > 0, "$\\dagger$", ""))]
+    ames_object[, AME := paste0(estimate, ifelse(as.numeric(conf.high) < 0 | as.numeric(conf.low) > 0, "\\textdagger", ""))]
     
     long_table <- melt(
                        ames_object, 
@@ -121,7 +121,7 @@ multi_ames_to_table <- function(ames_object, mdl, mdl_null, out_path) {
     span_width <- length(group_order)
     
     # Build the table rows with explicit structural alignment
-    gof_rows <- data.table(label = c("Observations", "LOO Pseudo $R^2$"))
+    gof_rows <- data.table(label = c("Observations", "LOO Pseudo R\\textsuperscript{2}"))
     
     # Target just the FIRST group column to house the merged LaTeX text block
     first_group_col <- group_order[1]
@@ -216,9 +216,17 @@ plot_multinomial_profiles <- function(plot_data, output_path, width = 10, height
     # scale_color_manual(values = c("Violent" = "black", "Property" = "black", "Cybercrime" = "white")) +
     scale_shape_manual(values = c("Violent" = 21, "Property" = 21, "Cybercrime" = 24)) +
     scale_y_discrete(limits = rev) +
+    scale_x_continuous(breaks = c(seq(-.5,.5,.1)), 
+                       labels = c("-.5", "-.4", "-.3", "-.2", "-.1", "0",
+                                  ".1", ".2", ".3", ".4", ".5") ) +
+    # scale_x_continuous(n.breaks = 5) +
     
     theme_bw() +
-    theme(legend.position = "bottom", strip.text = element_text(family = "mono")) +
+    theme(legend.position = "bottom", 
+          strip.text = element_text(family = "mono", size = 10, face = "bold"),
+          axis.text.y = element_text(size = 10),
+          axis.text.x = element_text(size = 7),
+          panel.grid.minor.x = element_blank()) +
     
     labs(
       x = "AME with 95% credible interval",

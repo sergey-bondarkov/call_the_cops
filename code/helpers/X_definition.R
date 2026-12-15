@@ -1,6 +1,4 @@
 # List covariates for cybercime/property and violent crimes
-X_social <- "social.communication_relatives_freq"
-
 X_ses <- c("ses.settlement_type",
            "ses.male",
            "ses.age_group",
@@ -39,8 +37,7 @@ X_property <- c(X_ses,
 X_property_2024 <- c(X_ses, 
                      X_damage_property, 
                      X_incident_property, 
-                     X_attitude,
-                     X_social)
+                     X_attitude)
 
 X_violent <- c(X_ses, 
                X_damage_violent[X_damage_violent != "damage.emotional"], 
@@ -50,6 +47,5 @@ X_violent <- c(X_ses,
 X_violent_2024 <- c(X_ses,
                     X_damage_violent, 
                     X_incident_violent, 
-                    X_attitude,
-                    X_social)
+                    X_attitude)
 

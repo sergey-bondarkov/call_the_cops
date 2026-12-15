@@ -223,6 +223,7 @@ save(list = grep("ames_.*_full", ls(), value = T), file = "ames_multi_full.RData
 
 # Full regressiona tables ===================================================== 
 
+
 multi_ames_to_table(ames_cyber_full, brm_multi_cyber, brm_multi_cyber_null, "paper/tables/app_multi_cyber.tex")
 multi_ames_to_table(ames_prop_full, brm_multi_prop, brm_multi_prop_null, "paper/tables/app_multi_prop.tex")
 multi_ames_to_table(ames_viol_full, brm_multi_viol, brm_multi_viol_null, "paper/tables/app_multi_viol.tex")
