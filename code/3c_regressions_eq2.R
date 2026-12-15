@@ -230,8 +230,6 @@ multi_ames_to_table(ames_viol_full, brm_multi_viol, brm_multi_viol_null, "paper/
 
 # Plotting AMEs ====================================================================
 
-load("ames_multi_ses.RData")
-load("ames_multi_incident.RData")
 load("ames_multi_full.RData")
 
 # Non-violent

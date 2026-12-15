@@ -250,7 +250,7 @@ lpm_prop_2024_FFommited <- feols(fml_prop_lpm_2024_FFommited,
                        data = dat_prop_2024, 
                        weights= ~ weight.reg_scaled, 
                        cluster = ~region)
-lpm_viol_2024 _FFommited<- feols(fml_viol_lpm_2024_FFommited,
+lpm_viol_2024_FFommited <- feols(fml_viol_lpm_2024_FFommited,
                        data = dat_viol_2024, 
                        weights= ~ weight.reg_scaled, 
                        cluster = ~region)
