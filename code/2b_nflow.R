@@ -14,7 +14,7 @@ victims_pooled[, .N]
 
 # Attempted / Ambiguous
 orig_pooled[is.na(incident.crime_class) & victim == "Да", .N]
-# 6364
+# 2058
 
 # Split sample by crime class
 victims_pooled[, .N, incident.crime_class]
@@ -32,18 +32,18 @@ source(file.path("code", "helpers", "X_definition.R"))
 missings_cyber <- victims_cyber[, sapply(.SD, function(x) sum(is.na(x))), .SDcols = X_property]
 (missings_cyber <- missings_cyber[missings_cyber != 0])
       # ses.settlement_type      ses.household_size_f
-                       # 54                         8
+                       # 55                         8
      # ses.household_income            ses.higher_edu
-                       # 54                         4
+                       # 56                         4
  # attitude.familiar_police attitude.has_crime_record
-                        # 3                         1
+                        # 4                         1
 
 missings_prop <- victims_prop[, sapply(.SD, function(x) sum(is.na(x))), .SDcols = X_property]
 (missings_prop <- missings_prop[missings_prop != 0])
       # ses.settlement_type             ses.age_group
-                       # 92                         2
+                       # 93                         2
      # ses.household_size_f      ses.household_income
-                       # 20                        87
+                       # 20                        90
            # ses.higher_edu  attitude.familiar_police
                         # 1                         1
 # attitude.has_crime_record
@@ -52,13 +52,13 @@ missings_prop <- victims_prop[, sapply(.SD, function(x) sum(is.na(x))), .SDcols 
 missings_viol <- victims_viol[, sapply(.SD, function(x) sum(is.na(x))), .SDcols = X_violent]
 (missings_viol <- missings_viol[missings_viol != 0])
                    # ses.settlement_type                          ses.age_group
-                                    # 39                                      1
+                                    # 41                                      1
                   # ses.household_size_f                   ses.household_income
-                                     # 2                                     55
+                                     # 2                                     57
                         # ses.higher_edu           incident.offender_had_weapon
                                      # 5                                      7
 # incident.offender_relationship_grouped                    incident.sexualized
-                                   # 161                                     10
+                                   # 170                                     10
               # attitude.familiar_police              attitude.has_crime_record
                                      # 4                                      3
 
@@ -68,11 +68,11 @@ missings_viol <- victims_viol[, sapply(.SD, function(x) sum(is.na(x))), .SDcols 
 
 # Share of data that would be lost due to missings in these variables
 victims_cyber[is.na(ses.settlement_type) | is.na(ses.household_income), .N / nrow(victims_cyber)]
-# 0.0509901
+# 0.05093705
 victims_prop[is.na(ses.settlement_type) | is.na(ses.household_income), .N / nrow(victims_prop)]
-# 0.06183369
+# 0.06171983
 victims_viol[is.na(ses.settlement_type) | is.na(ses.household_income), .N / nrow(victims_viol)]
-# 0.06691176
+# 0.06790565
 
 # Iterative listwise deletion
 prev <- victims_cyber[, .N]
@@ -83,12 +83,12 @@ for(v in names(sort(missings_cyber, decreasing = T))) {
            prev <- victims_cyber[, .N]
 }
 # Var | Miss. | Loss | N
-#ses.settlement_type: 54 | 54 | 1966
-#ses.household_income: 54 | 49 | 1917
-#ses.household_size_f: 8 | 5 | 1912
-#ses.higher_edu: 4 | 2 | 1910
-#attitude.familiar_police: 3 | 3 | 1907
-#attitude.has_crime_record: 1 | 1 | 1906
+#ses.settlement_type: 56 | 56 | 2025
+#ses.household_income: 55 | 50 | 1975
+#ses.household_size_f: 8 | 5 | 1970
+#ses.higher_edu: 4 | 2 | 1968
+#attitude.familiar_police: 4 | 4 | 1964
+#attitude.has_crime_record: 1 | 1 | 1963
 
 prev <- victims_prop[, .N]
 #for(v in setdiff(names(sort(missings_prop, decreasing = T)), vars_to_impute)) {
