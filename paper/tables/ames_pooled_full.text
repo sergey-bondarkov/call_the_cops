@@ -1,0 +1,9 @@
+
+\begin{tabular}[t]{llll}
+\toprule
+Term & Cybercrime & Property & Violent\\
+\midrule
+Victim informed friends or family & 0.141$\dagger$ & 0.171$\dagger$ & 0.237$\dagger$\\
+ & {}[0.083, 0.198] & {}[0.107, 0.236] & {}[0.167, 0.307]\\
+\bottomrule
+\end{tabular}

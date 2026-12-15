@@ -75,3 +75,22 @@ datasummary(reported.police *
     cols_hide(1) |> as_latex() |> as.character() |> cat()
 
 
+# Emotional impace distribution
+
+data_2024 <- readRDS("data/raw/rcvs_rdd_2024_2026-03-14.Rds")
+data_2024 <- data_2024[victims_2024, on = "ID == id", .SD]
+data_2024[victims_2024, on = "ID == id", damage.emotional := i.damage.emotional]
+data_2024[victims_2024, on = "ID == id", incident.crime_class := i.incident.crime_class]
+ggplot(data_2024, aes(x = victim_damage_emotional, fill = damage.emotional)) +
+    geom_bar(color = "black") +
+    scale_x_continuous(breaks = 1:10) +
+    scale_fill_grey(start = 1, end = 0) +
+    facet_wrap(~incident.crime_class, scales = "free_y") +
+    theme_bw() +
+    theme(legend.position = "bottom", panel.grid.minor.x = element_blank()) +
+    labs(x = "How much were you emotionally affected by this situation? Please rate it on a scale from 1 to 10,\nwhere 1 is absolutely unaffected, 10 is very much affected.",
+    y = "N cases",
+    fill = "Recoded level of impact:")
+
+ggsave("paper/figures/emo_imp_distrib.pdf", width = 8, height = 3)
+

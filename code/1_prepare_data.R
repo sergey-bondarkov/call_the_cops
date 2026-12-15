@@ -157,6 +157,7 @@ prepare_data <- function(dt) {
     dt[, incident.offender_had_weapon := fcoalesce(incident.offender_had_weapon, incident.threat_weapon)]
     dt[, incident.sexualized := fifelse(incident.sexualized == "Да", 1, 0)]
     dt[, incident.repeated := fifelse(incident.N_5_years > 1, 1, 0)]
+    dt[is.na(incident.repeated), incident.repeated := 0]
     dt[, incident.offender_relationship := fct_recode(incident.offender_relationship,
                                                       Colleague = "Коллега",
                                                       Neighbor = "Сосед или соседка",

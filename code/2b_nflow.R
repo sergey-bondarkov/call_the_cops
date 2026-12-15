@@ -1,31 +1,32 @@
 library(data.table)
 
+setwd(Sys.getenv("CALL_THE_COPS"))
+
 # Full sample
 orig_pooled <- readRDS(file.path("data", "processed", "rcvs_pooled_prep.Rds"))
 orig_pooled[, .N]
 # 42572
 
-# Victims only
-victims_pooled <- orig_pooled[victim == "Да"]
-victims_pooled[, .N]
-# 8252
-
 # Crime class defined
-victims_pooled <- victims_pooled[!is.na(incident.crime_class)]
+victims_pooled <- orig_pooled[!is.na(incident.crime_class)]
 victims_pooled[, .N]
-# 6194
+# 6364
+
+# Attempted / Ambiguous
+orig_pooled[is.na(incident.crime_class) & victim == "Да", .N]
+# 6364
 
 # Split sample by crime class
 victims_pooled[, .N, incident.crime_class]
-# Cybercrime: 2020
-# Property: 2814
-# Violent: 1360
+# Cybercrime: 2081
+# Property: 2884
+# Violent: 1399
 victims_cyber <- victims_pooled[incident.crime_class == "Cybercrime"]
 victims_prop <- victims_pooled[incident.crime_class == "Property"]
 victims_viol <- victims_pooled[incident.crime_class == "Violent"]
 
 # Load predictor vectors (Cybercrime and Property crime share the same list of predictors)
-source(file.path("code", "regression_helpers", "X_definition.R"))
+source(file.path("code", "helpers", "X_definition.R"))
 
 # Caclulate missings by variable
 missings_cyber <- victims_cyber[, sapply(.SD, function(x) sum(is.na(x))), .SDcols = X_property]
